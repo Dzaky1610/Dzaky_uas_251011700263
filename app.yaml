@@ -1,9 +1,0 @@
-jobs:
-  - name: setup
-    trigger: post-deployment
-    action:
-      execute:
-        command: bash
-        args:
-          - -c
-          - php artisan storage:link --force

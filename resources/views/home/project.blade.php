@@ -26,13 +26,17 @@
                     @foreach ($produks as $produk)
                         <div class="col-sm-6 col-lg-4">
                             <div class="card-soft">
-                                <div class="product-thumb">
-                                    @if ($produk->gambar_url)
-                                        <img src="{{ $produk->gambar_url }}" alt="{{ $produk->nama_produk }}">
-                                    @else
-                                        <i class="bi bi-image"></i>
-                                    @endif
-                                </div>
+                         <div class="product-thumb">
+    @if ($produk->gambar_url)
+        <img
+            src="{{ $produk->gambar_url }}"
+            alt="{{ $produk->nama_produk }}"
+            onerror="this.style.display='none'"
+        >
+    @else
+        <i class="bi bi-image"></i>
+    @endif
+</div>
                                 <div class="p-4">
                                     <span class="badge-soft small">{{ $produk->kategori }}</span>
                                     <h5 class="fw-bold mt-3 mb-1">{{ $produk->nama_produk }}</h5>

@@ -124,12 +124,26 @@ class ProdukController extends Controller
      * Mengembalikan nama file saja (mis. "1734230000_abc123XY.jpg") untuk disimpan di DB.
      */
     private function simpanGambar(UploadedFile $file): string
-    {
-        $nama = time().'_'.Str::random(8).'.'.strtolower($file->getClientOriginalExtension());
-        $file->move(public_path(), $nama);
+{
+    $folder = public_path('uploads/produk');
 
-        return $nama;
+    if (!is_dir($folder)) {
+        mkdir($folder, 0755, true);
     }
+
+    $nama = time() . '_' . Str::random(8) . '.' .
+        strtolower($file->getClientOriginalExtension());
+
+    $file->move($folder, $nama);
+
+    return $nama;
+}
+
+
+/**
+ * Hapus gambar dari public/uploads/produk/
+ */
+
 
     /** Hapus file gambar dari public/ jika ada. */
     private function hapusGambar(?string $path): void

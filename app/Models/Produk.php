@@ -37,7 +37,11 @@ class Produk extends Model
     /** URL gambar produk (null jika belum ada gambar). */
     public function getGambarUrlAttribute(): ?string
     {
-       return $this->gambar ? asset($this->gambar) : null;
+  if (!$this->gambar) {
+        return null;
+    }
+
+    return asset('uploads/produk/' . $this->gambar);
     }
 
     /** Harga dalam format Rupiah, contoh: Rp 25.000 */

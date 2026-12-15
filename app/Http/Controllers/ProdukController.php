@@ -6,11 +6,15 @@ use App\Models\Produk;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class ProdukController extends Controller
 {
+    /** Folder tujuan upload, relatif terhadap public/. */
+    private const FOLDER_GAMBAR = 'uploads/produk';
+
     /** READ: daftar semua produk (DataTables di sisi view). */
     public function index()
     {
@@ -37,7 +41,7 @@ class ProdukController extends Controller
             $this->attributes()
         );
 
-        $data['gambar'] = $request->file('gambar')->store('produk', 'public');
+        $data['gambar'] = $this->simpanGambar($request->file('gambar'));
 
         Produk::create($data);
 
@@ -72,10 +76,8 @@ class ProdukController extends Controller
 
         if ($request->hasFile('gambar')) {
             // Hapus gambar lama, lalu simpan gambar baru
-            if ($produk->gambar) {
-                Storage::disk('public')->delete($produk->gambar);
-            }
-            $data['gambar'] = $request->file('gambar')->store('produk', 'public');
+            $this->hapusGambar($produk->gambar);
+            $data['gambar'] = $this->simpanGambar($request->file('gambar'));
         } else {
             // Tidak upload gambar baru: pertahankan gambar lama
             unset($data['gambar']);
@@ -93,9 +95,7 @@ class ProdukController extends Controller
     {
         $nama = $produk->nama_produk;
 
-        if ($produk->gambar) {
-            Storage::disk('public')->delete($produk->gambar);
-        }
+        $this->hapusGambar($produk->gambar);
 
         $produk->delete();
 
@@ -119,6 +119,38 @@ class ProdukController extends Controller
         ])->setPaper('a4', 'portrait');
 
         return $pdf->stream('laporan-produk-umkm.pdf');
+    }
+
+    /**
+     * Simpan gambar langsung ke public/uploads/produk.
+     * Mengembalikan path relatif (mis. "uploads/produk/abc123.jpg") untuk disimpan di DB.
+     */
+    private function simpanGambar(UploadedFile $file): string
+    {
+        $tujuan = public_path(self::FOLDER_GAMBAR);
+
+        if (! is_dir($tujuan)) {
+            mkdir($tujuan, 0755, true);
+        }
+
+        $nama = time().'_'.Str::random(8).'.'.$file->getClientOriginalExtension();
+        $file->move($tujuan, $nama);
+
+        return self::FOLDER_GAMBAR.'/'.$nama;
+    }
+
+    /** Hapus file gambar dari public/ jika ada. */
+    private function hapusGambar(?string $path): void
+    {
+        if (! $path) {
+            return;
+        }
+
+        $lengkap = public_path($path);
+
+        if (is_file($lengkap)) {
+            @unlink($lengkap);
+        }
     }
 
     private function rules(?Produk $produk = null): array

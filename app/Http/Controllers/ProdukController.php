@@ -12,8 +12,6 @@ use Illuminate\Validation\Rule;
 
 class ProdukController extends Controller
 {
-    /** Folder tujuan upload, relatif terhadap public/. */
-    private const FOLDER_GAMBAR = 'uploads/produk';
 
     /** READ: daftar semua produk (DataTables di sisi view). */
     public function index()
@@ -122,21 +120,15 @@ class ProdukController extends Controller
     }
 
     /**
-     * Simpan gambar langsung ke public/uploads/produk.
-     * Mengembalikan path relatif (mis. "uploads/produk/abc123.jpg") untuk disimpan di DB.
+     * Simpan gambar langsung di folder public/ (tanpa subfolder).
+     * Mengembalikan nama file saja (mis. "1734230000_abc123XY.jpg") untuk disimpan di DB.
      */
     private function simpanGambar(UploadedFile $file): string
     {
-        $tujuan = public_path(self::FOLDER_GAMBAR);
+        $nama = time().'_'.Str::random(8).'.'.strtolower($file->getClientOriginalExtension());
+        $file->move(public_path(), $nama);
 
-        if (! is_dir($tujuan)) {
-            mkdir($tujuan, 0755, true);
-        }
-
-        $nama = time().'_'.Str::random(8).'.'.$file->getClientOriginalExtension();
-        $file->move($tujuan, $nama);
-
-        return self::FOLDER_GAMBAR.'/'.$nama;
+        return $nama;
     }
 
     /** Hapus file gambar dari public/ jika ada. */
